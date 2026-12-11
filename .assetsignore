@@ -1,0 +1,8 @@
+wrangler.jsonc
+.assetsignore
+eski-surum
+.git
+node_modules
+.wrangler
+yedek-*
+network-map

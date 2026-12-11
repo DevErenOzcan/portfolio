@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxmox HomeLab - Eren Özcan</title>
+    <meta name="description" content="Eren Özcan's Proxmox homelab: everything needed for self-hosting, built with Terraform and bootc and versioned in Git. A WireGuard VPN, a mail server and a password manager on a segmented network, with GPU passthrough set up by an Ansible role.">
+    <link rel="stylesheet" href="styles.css?v=18">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="page-homelab">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">Eren Özcan</a>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#about" class="nav-link">About</a>
+                <a href="index.html#projects" class="nav-link">Projects</a>
+                <a href="index.html#skills" class="nav-link">Skills</a>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header band -->
+    <header id="top" class="lab-header">
+        <div class="lab-wide">
+            <nav class="lab-crumb" aria-label="Breadcrumb">
+                <a href="index.html#projects">Projects</a>
+                <span aria-hidden="true">/</span>
+                <span>Proxmox HomeLab</span>
+            </nav>
+            <h1 class="lab-title">Proxmox HomeLab</h1>
+            <p class="lab-lede">
+                Everything I need for self-hosting, built with Terraform and bootc so it installs in one go and every
+                change is versioned in Git. If the laptop dies, one repository brings back the host, the firewall and every VM.
+            </p>
+            <div class="lab-header-row">
+                <ul class="lab-facts">
+                    <li><strong>1</strong> repository</li>
+                    <li><strong>12</strong> decision records</li>
+                    <li><strong>4</strong> network segments</li>
+                    <li><strong>28</strong> mapped flows</li>
+                </ul>
+                <div class="lab-actions">
+                    <a href="https://github.com/DevErenOzcan/ProxmoxHomeLab" class="lab-btn lab-btn-solid" target="_blank" rel="noopener"><i class="fab fa-github"></i> View on GitHub</a>
+                    <a href="https://htmlpreview.github.io/?https://github.com/DevErenOzcan/ProxmoxHomeLab/blob/main/docs/network/network-map-2026-12.html" class="lab-btn" target="_blank" rel="noopener"><i class="fas fa-route"></i> Interactive map</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Network map as the hero -->
+    <section class="lab-blueprint" aria-label="Network map">
+        <div class="lab-wide">
+            <figure class="lab-map">
+                <a href="https://htmlpreview.github.io/?https://github.com/DevErenOzcan/ProxmoxHomeLab/blob/main/docs/network/network-map-2026-12.html" class="lab-map-link" target="_blank" rel="noopener">
+                    <img src="img/network-map.webp" width="2400" height="1800" alt="Homelab network map: the home network 192.168.1.0/24 with the Proxmox host and the OPNsense firewall on the MGMT network, and below it the LAN, DMZ and WireGuard VPN segments with their VMs.">
+                    <span class="lab-map-badge">Open interactive map <i class="fas fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <figcaption class="lab-legend">
+                    <span><i class="sw sw-mgmt"></i>MGMT 10.10.1.0/24</span>
+                    <span><i class="sw sw-lan"></i>LAN 10.10.10.0/24</span>
+                    <span><i class="sw sw-dmz"></i>DMZ 10.10.20.0/24</span>
+                    <span><i class="sw sw-vpn"></i>VPN 10.10.30.0/24</span>
+                    <span class="lab-legend-note">Click the map to trace each flow hop by hop</span>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- Documentation layout -->
+    <main class="lab-doc">
+        <div class="lab-wide lab-doc-grid">
+            <aside class="lab-toc" aria-label="On this page">
+                <p class="lab-toc-title">On this page</p>
+                <a href="#self-hosted"><span>01</span> Self-hosted</a>
+                <a href="#as-code"><span>02</span> Everything as code</a>
+                <a href="#network"><span>03</span> Segmented network</a>
+                <a href="#gpu"><span>04</span> GPU passthrough</a>
+                <a href="#history"><span>&rarr;</span> How it got here</a>
+            </aside>
+
+            <div class="lab-content">
+                <section id="self-hosted" class="lab-chapter">
+                    <p class="lab-kicker">01 · services</p>
+                    <h2>Self-hosted on my own public IP</h2>
+                    <p>
+                        The services I rely on every day run here, not on someone else's cloud: my own WireGuard VPN,
+                        a mail server and a password manager. Next up is a shared database for my AI agents, so every
+                        tool I use can read from and write to the same place.
+                    </p>
+                    <p>
+                        The VPN sits on the firewall rather than on Tailscale: no third-party account and no second way
+                        in. Apps run as <code>Podman Quadlet</code> units on a CentOS Stream 10 bootc VM behind Caddy, and
+                        <code>podman-auto-update</code> rolls back any image that doesn't come up healthy. No Kubernetes: on
+                        one 24 GB host a control plane would cost more than it gives.
+                    </p>
+                    <div class="lab-tags">
+                        <span>WireGuard</span><span>Podman Quadlet</span><span>Caddy</span><span>CentOS Stream 10</span>
+                    </div>
+                </section>
+
+                <section id="as-code" class="lab-chapter">
+                    <p class="lab-kicker">02 · provisioning</p>
+                    <h2>Everything as code</h2>
+                    <p>
+                        Host, network, firewall and every VM are defined in Terraform and Ansible and versioned in Git.
+                        Whatever Terraform can do lives in Terraform; Ansible only configures the host's own OS and the
+                        firewall over its API. Each stack has its own state, so a change to the desktop can never touch
+                        the firewall.
+                    </p>
+                    <pre class="lab-tree"><code>stacks/
+├── 10-network        <span>bridges vmbr1–vmbr3</span>
+├── 15-firewall       <span>VM 100 · OPNsense</span>
+├── 20-desktop        <span>VM 102 · workstation, controller</span>
+└── 30-centos-podman  <span>VM 110 · the apps</span></code></pre>
+                    <ul class="lab-checks">
+                        <li>Every VM's OS is a bootc image, built and signed with cosign in CI, updated with <code>bootc upgrade</code> and undone with <code>bootc rollback</code>.</li>
+                        <li>OPNsense from the official image: its <code>config.xml</code> rendered from YAML, then rules, DNS and DHCP over the API. About four minutes, start to finish.</li>
+                        <li>App data on named disks that survive a recreated VM, backed up nightly to a second NVMe.</li>
+                        <li>12 decision records explain why each part is built the way it is.</li>
+                    </ul>
+                    <div class="lab-tags">
+                        <span>Terraform</span><span>Ansible</span><span>bootc</span><span>cosign</span><span>OPNsense</span>
+                    </div>
+                </section>
+
+                <section id="network" class="lab-chapter">
+                    <p class="lab-kicker">03 · network</p>
+                    <h2>Segmented network</h2>
+                    <p>
+                        Management, LAN, DMZ and VPN segments sit behind OPNsense with default-deny rules. Nothing gets
+                        in from the DMZ, and nftables on the host keeps guests on the same bridge from seeing each other.
+                    </p>
+                    <p>
+                        The <a href="#top">map at the top</a> shows the layout. Its
+                        <a href="https://htmlpreview.github.io/?https://github.com/DevErenOzcan/ProxmoxHomeLab/blob/main/docs/network/network-map-2026-12.html" target="_blank" rel="noopener">interactive version</a>
+                        goes further: 28 traffic flows, each drawn hop by hop with the firewall rule that allows or blocks it.
+                    </p>
+                    <div class="lab-tags">
+                        <span>OPNsense</span><span>nftables</span><span>Linux bridges</span><span>WireGuard</span>
+                    </div>
+                </section>
+
+                <section id="gpu" class="lab-chapter">
+                    <p class="lab-kicker">04 · hardware</p>
+                    <h2>GPU passthrough</h2>
+                    <p>
+                        <a href="https://github.com/DevErenOzcan/ProxmoxHomeLab/blob/main/bootstrap/proxmox-host/roles/gpu_passthrough/tasks/main.yml" target="_blank" rel="noopener">An Ansible role</a>
+                        turns on IOMMU in GRUB, loads VFIO at boot, blacklists the host drivers and binds the iGPU and
+                        dGPU to <code>vfio-pci</code>. The workstation VM drives the laptop's own screen through the iGPU and
+                        renders on the dGPU.
+                    </p>
+                    <p>
+                        Passing the APU as "All Functions" made vfio reset the whole PCI bridge, and the devices only came
+                        back after a host reboot. Passing the functions one by one, with the USB controllers left on the
+                        host, fixed it. The Terraform module now refuses a PCI ID without a function.
+                    </p>
+                    <div class="lab-tags">
+                        <span>VFIO</span><span>IOMMU</span><span>Ansible</span><span>PCIe</span>
+                    </div>
+                </section>
+
+                <section id="history" class="lab-chapter">
+                    <p class="lab-kicker">changelog</p>
+                    <h2>How it got here</h2>
+                    <ol class="lab-steps">
+                        <li>
+                            <span class="lab-step-date">Apr – Jun 2026</span>
+                            <h3>Shell scripts and a first Terraform</h3>
+                            <p>A bootstrap script and Terraform for a router VM and a Windows VM. It worked, but only if I remembered the steps.</p>
+                        </li>
+                        <li>
+                            <span class="lab-step-date">Sep – Oct 2026</span>
+                            <h3>Rewritten in Ansible and Terraform</h3>
+                            <p>Ansible roles for the host (storage, GPU passthrough, vendor-reset), Terraform modules for every VM and OPNsense configured over its API.</p>
+                        </li>
+                        <li>
+                            <span class="lab-step-date">Dec 2026</span>
+                            <h3>Rebuilt on immutable images</h3>
+                            <p>bootc images for every VM, a firewall built from the official image, data disks independent of their VMs, CI that validates every stack, and a decision record for each choice.</p>
+                        </li>
+                    </ol>
+                    <div class="lab-actions">
+                        <a href="https://github.com/DevErenOzcan/ProxmoxHomeLab" class="lab-btn lab-btn-solid" target="_blank" rel="noopener"><i class="fab fa-github"></i> View on GitHub</a>
+                        <a href="index.html#projects" class="lab-btn"><i class="fas fa-arrow-left"></i> Back to projects</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Eren Özcan. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js?v=2"></script>
+</body>
+</html>
